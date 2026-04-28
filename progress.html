@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习进度 - Hermes Agent 安装配置指南</title>
+  <meta name="description" content="查看你在 Hermes Agent 安装配置指南中的学习进度和完成情况。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hermes-guide.example.com/progress.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="学习进度 - Hermes Agent 安装配置指南">
+  <meta property="og:description" content="查看你在 Hermes Agent 安装配置指南中的学习进度和完成情况。">
+  <meta property="og:url" content="https://hermes-guide.example.com/progress.html">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a href="index.html" class="nav-brand">
+          <span class="brand-icon">H</span>
+          <span>Hermes Guide</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">开始阅读</a></li>
+          <li><a href="roots.html">章节目录</a></li>
+          <li><a href="flashcard.html">速查卡片</a></li>
+          <li><a href="progress.html" class="active">学习进度</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="page-header">
+        <h1>学习进度</h1>
+        <p>追踪你的阅读进度，确保不遗漏任何重要章节</p>
+      </div>
+
+      <section style="padding: 0 24px 64px;">
+        <div class="container" style="max-width: 720px;">
+          <!-- Overview Cards -->
+          <div class="progress-overview" id="progressOverview"></div>
+
+          <!-- Progress Bar -->
+          <div style="margin-bottom: 40px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700);">总体进度</span>
+              <span style="font-size: 0.875rem; font-weight: 600; color: var(--accent-dark);" id="progressPercent">0%</span>
+            </div>
+            <div style="width: 100%; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+              <div id="progressBarFill" style="height: 100%; background: var(--accent); border-radius: 4px; transition: width 500ms ease; width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Category Progress -->
+          <div id="categoryProgress" style="margin-bottom: 40px;"></div>
+
+          <!-- Chapter List -->
+          <h2 style="font-size: 1.25rem; margin-bottom: 16px;">章节完成情况</h2>
+          <ul class="progress-list" id="progressList"></ul>
+
+          <!-- Actions -->
+          <div style="text-align: center; margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="learn.html" class="btn btn-primary btn-sm">继续阅读</a>
+            <button class="btn btn-secondary btn-sm" id="resetBtn">重置进度</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-tagline">让 AI Agent 在你的服务器上自主运行</p>
+        <p class="footer-copy">Hermes Agent 安装配置指南 &copy; 2025</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    (function() {
+      var chapters = typeof WordRoots !== 'undefined' ? WordRoots : [];
+
+      // Mobile menu
+      var menuBtn = document.getElementById('mobileMenuBtn');
+      var navLinks = document.getElementById('navLinks');
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener('click', function() {
+          navLinks.classList.toggle('open');
+        });
+      }
+
+      function render() {
+        var progress = StorageManager.getProgress(chapters.length);
+        var readChapters = StorageManager.getReadChapters();
+
+        // Overview
+        var overview = document.getElementById('progressOverview');
+        if (overview) {
+          var categories = {};
+          chapters.forEach(function(ch) {
+            if (!categories[ch.origin]) categories[ch.origin] = { total: 0, read: 0 };
+            categories[ch.origin].total++;
+            if (readChapters.indexOf(ch.id) !== -1) categories[ch.origin].read++;
+          });
+
+          overview.innerHTML =
+            '<div class="progress-card"><div class="progress-value">' + progress.read + '</div><div class="progress-label">已读章节</div></div>' +
+            '<div class="progress-card"><div class="progress-value">' + progress.total + '</div><div class="progress-label">总章节数</div></div>' +
+            '<div class="progress-card"><div class="progress-value">' + progress.percentage + '%</div><div class="progress-label">完成百分比</div></div>';
+        }
+
+        // Progress bar
+        var percentEl = document.getElementById('progressPercent');
+        var barFill = document.getElementById('progressBarFill');
+        if (percentEl) percentEl.textContent = progress.percentage + '%';
+        if (barFill) barFill.style.width = progress.percentage + '%';
+
+        // Category progress
+        var catProgress = document.getElementById('categoryProgress');
+        if (catProgress) {
+          var categories = {};
+          chapters.forEach(function(ch) {
+            if (!categories[ch.origin]) categories[ch.origin] = { total: 0, read: 0 };
+            categories[ch.origin].total++;
+            if (readChapters.indexOf(ch.id) !== -1) categories[ch.origin].read++;
+          });
+
+          var catHtml = '<h2 style="font-size: 1.25rem; margin-bottom: 16px;">分类进度</h2>';
+          Object.keys(categories).forEach(function(cat) {
+            var c = categories[cat];
+            var pct = c.total > 0 ? Math.round((c.read / c.total) * 100) : 0;
+            catHtml += '<div style="margin-bottom: 12px;">' +
+              '<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">' +
+                '<span style="font-size: 0.875rem; color: var(--gray-600);">' + cat + '</span>' +
+                '<span style="font-size: 0.8125rem; color: var(--gray-400);">' + c.read + '/' + c.total + '</span>' +
+              '</div>' +
+              '<div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden;">' +
+                '<div style="height: 100%; background: var(--accent); border-radius: 3px; width: ' + pct + '%; transition: width 500ms ease;"></div>' +
+              '</div>' +
+            '</div>';
+          });
+          catProgress.innerHTML = catHtml;
+        }
+
+        // Chapter list
+        var list = document.getElementById('progressList');
+        if (list) {
+          list.innerHTML = chapters.map(function(ch) {
+            var isRead = readChapters.indexOf(ch.id) !== -1;
+            return '<li class="progress-item' + (isRead ? ' completed' : '') + '">' +
+              '<a href="root-detail.html?id=' + ch.id + '" style="display: flex; align-items: center; gap: 16px; text-decoration: none; width: 100%;">' +
+                '<div class="progress-check">' + (isRead ? '&#10003;' : '') + '</div>' +
+                '<div class="progress-info">' +
+                  '<div class="title">' + ch.root + '</div>' +
+                  '<div class="meta">' + ch.origin + ' &middot; ' + ch.meaning + '</div>' +
+                '</div>' +
+              '</a>' +
+            '</li>';
+          }).join('');
+        }
+      }
+
+      // Reset
+      var resetBtn = document.getElementById('resetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+          StorageManager.resetProgress();
+          render();
+          showToast('学习进度已重置', 'success');
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>速查卡片 - Hermes Agent 安装配置指南</title>
+  <meta name="description" content="Hermes Agent 常用命令与配置速查卡片，快速查阅关键操作。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hermes-guide.example.com/flashcard.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="速查卡片 - Hermes Agent 安装配置指南">
+  <meta property="og:description" content="Hermes Agent 常用命令与配置速查卡片，快速查阅关键操作。">
+  <meta property="og:url" content="https://hermes-guide.example.com/flashcard.html">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a href="index.html" class="nav-brand">
+          <span class="brand-icon">H</span>
+          <span>Hermes Guide</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">开始阅读</a></li>
+          <li><a href="roots.html">章节目录</a></li>
+          <li><a href="flashcard.html" class="active">速查卡片</a></li>
+          <li><a href="progress.html">学习进度</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="page-header">
+        <h1>速查卡片</h1>
+        <p>点击卡片翻转查看关键命令和配置要点</p>
+      </div>
+
+      <div class="flashcard-container">
+        <div class="flashcard-progress">
+          <span id="progressText">1 / 10</span>
+          <div class="flashcard-progress-bar">
+            <div class="flashcard-progress-fill" id="progressFill" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-inner" id="flashcardInner">
+            <div class="flashcard-front" id="cardFront">
+              <div class="card-chapter" id="cardChapter"></div>
+              <div class="card-title" id="cardTitle"></div>
+              <div class="card-hint">点击翻转查看要点</div>
+            </div>
+            <div class="flashcard-back" id="cardBack">
+              <div class="back-content" id="cardBackContent"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcard-controls">
+          <button class="btn btn-ghost btn-sm" onclick="prevCard()">&#8592; 上一张</button>
+          <span class="kbd">Space 翻转</span>
+          <span class="kbd">&#8592;&#8594; 切换</span>
+          <button class="btn btn-ghost btn-sm" onclick="nextCard()">下一张 &#8594;</button>
+        </div>
+
+        <div style="text-align: center; margin-top: 24px;">
+          <a href="learn.html" class="btn btn-secondary btn-sm">返回阅读模式</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-tagline">让 AI Agent 在你的服务器上自主运行</p>
+        <p class="footer-copy">Hermes Agent 安装配置指南 &copy; 2025</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    (function() {
+      var chapters = typeof WordRoots !== 'undefined' ? WordRoots : [];
+      var currentIndex = StorageManager.getFlashcardIndex() || 0;
+      if (currentIndex >= chapters.length) currentIndex = 0;
+
+      // Mobile menu
+      var menuBtn = document.getElementById('mobileMenuBtn');
+      var navLinks = document.getElementById('navLinks');
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener('click', function() {
+          navLinks.classList.toggle('open');
+        });
+      }
+
+      // Key tips for each chapter (front: title, back: key commands)
+      var keyTips = [
+        '核心循环：Plan &#8594; Act &#8594; Observe &#8594; Reflect<br>支持 Telegram / Discord / Slack / WhatsApp<br>灵活 LLM 后端：Nous / OpenRouter / OpenAI / Anthropic / Gemini',
+        '最低配置：2 核 CPU / 8GB 内存 / 20GB 存储<br>推荐系统：Ubuntu 22.04 LTS<br>安全：创建专用用户，配置 SSH 密钥登录',
+        'curl -fsSL https://raw.githubusercontent.com/nousresearch/hermes-agent/main/install.sh | bash<br><br>安装后验证：<br>hermes --version<br>hermes doctor',
+        'git clone --recurse-submodules https://github.com/nousresearch/hermes-agent.git<br>uv venv && source .venv/bin/activate<br>uv pip install -e .',
+        'docker compose up -d<br><br>数据卷：-v ./data:/data<br>环境变量：env_file: .env<br>更新：docker compose pull && docker compose up -d',
+        'nix run github:nousresearch/hermes-agent<br><br>开发环境：nix develop<br>持久安装：nix profile install<br>回滚：nix profile rollback',
+        'LLM_PROVIDER=openai<br>OPENAI_API_KEY=sk-xxx<br>OPENAI_MODEL=gpt-4o<br><br>支持 fallback 模型自动切换',
+        'TELEGRAM_BOT_TOKEN=从 @BotFather 获取<br>DISCORD_BOT_TOKEN=从 Developer Portal 获取<br><br>务必配置 ALLOWED_USERS 限制访问',
+        'hermes cron add "0 8 * * *" "每日报告"<br>hermes agent create reviewer --model gpt-4o<br>hermes skills install github:user/skill',
+        'hermes doctor &nbsp;&nbsp;# 健康检查<br>hermes logs -f &nbsp;&nbsp;# 实时日志<br>hermes update &nbsp;&nbsp;# 版本更新<br>hermes status --verbose &nbsp;&nbsp;# 详细状态'
+      ];
+
+      function renderCard(index) {
+        if (index < 0 || index >= chapters.length) return;
+        currentIndex = index;
+        StorageManager.setFlashcardIndex(index);
+
+        var ch = chapters[index];
+        var flashcard = document.getElementById('flashcard');
+        var cardChapter = document.getElementById('cardChapter');
+        var cardTitle = document.getElementById('cardTitle');
+        var cardBackContent = document.getElementById('cardBackContent');
+        var progressText = document.getElementById('progressText');
+        var progressFill = document.getElementById('progressFill');
+
+        if (flashcard) flashcard.classList.remove('flipped');
+        if (cardChapter) cardChapter.textContent = ch.origin + ' \u00B7 第 ' + ch.id + ' 章';
+        if (cardTitle) cardTitle.textContent = ch.root;
+        if (cardBackContent) cardBackContent.innerHTML = keyTips[index] || ch.meaning;
+        if (progressText) progressText.textContent = (index + 1) + ' / ' + chapters.length;
+        if (progressFill) progressFill.style.width = ((index + 1) / chapters.length * 100) + '%';
+      }
+
+      window.flipCard = function() {
+        var flashcard = document.getElementById('flashcard');
+        if (flashcard) flashcard.classList.toggle('flipped');
+      };
+
+      window.nextCard = function() {
+        var next = (currentIndex + 1) % chapters.length;
+        renderCard(next);
+      };
+
+      window.prevCard = function() {
+        var prev = currentIndex - 1;
+        if (prev < 0) prev = chapters.length - 1;
+        renderCard(prev);
+      };
+
+      // Keyboard
+      document.addEventListener('keydown', function(e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowLeft') prevCard();
+        else if (e.key === 'ArrowRight') nextCard();
+        else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+      });
+
+      renderCard(currentIndex);
+    })();
+  </script>
+</body>
+</html>

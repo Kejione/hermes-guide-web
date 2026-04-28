@@ -1,0 +1,37 @@
+# Environment / secrets
+.env
+.env.*
+*.local
+
+# Editor settings
+.vscode/
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs / caches / temp
+*.log
+*.tmp
+*.temp
+.cache/
+coverage/
+
+# Build outputs
+/dist/
+/build/
+/out/
+
+# Misc backups
+*.bak
+*.backup
+*.swp
+
+# Optional generated exports
+*.zip
+*.7z
+*.tar
+*.tar.gz

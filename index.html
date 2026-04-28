@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hermes Agent 安装配置指南 - Linux 云服务器部署完全手册</title>
+  <meta name="description" content="从环境准备到生产部署，一站式掌握 Hermes Agent 的完整安装与配置流程。覆盖一键脚本、手动源码、Docker、Nix 四种安装方式。">
+  <meta name="keywords" content="Hermes Agent, AI Agent, Linux, 云服务器, 安装配置, Docker, Nous Research">
+  <meta name="author" content="Hermes Agent Guide">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hermes Agent 安装配置指南">
+  <meta property="og:description" content="从环境准备到生产部署，一站式掌握 Hermes Agent 的完整安装与配置流程。">
+  <meta property="og:url" content="/">
+  <meta property="og:site_name" content="Hermes Agent 安装配置指南">
+  <meta property="og:locale" content="zh_CN">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hermes Agent 安装配置指南">
+  <meta name="twitter:description" content="从环境准备到生产部署，一站式掌握 Hermes Agent 的完整安装与配置流程。">
+
+  <script>
+    (function() {
+      var origin = window.location.origin;
+      var canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = origin + '/';
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute('content', origin + '/');
+    })();
+  </script>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hermes Guide">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a href="index.html" class="nav-brand">
+          <span class="brand-icon">H</span>
+          <span>Hermes Guide</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">首页</a></li>
+          <li><a href="learn.html">开始阅读</a></li>
+          <li><a href="roots.html">章节目录</a></li>
+          <li><a href="flashcard.html">速查卡片</a></li>
+          <li><a href="progress.html">学习进度</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container">
+          <h1 id="heroTitle"></h1>
+          <p class="subtitle" id="heroSubtitle"></p>
+          <div class="hero-cta">
+            <a href="learn.html" class="btn btn-primary" id="ctaPrimary"></a>
+            <a href="roots.html" class="btn btn-secondary" id="ctaSecondary"></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section style="padding: 0 24px 64px;">
+        <div class="stats-grid" id="statsGrid"></div>
+      </section>
+
+      <!-- Chapter Overview -->
+      <section class="section" style="background: var(--gray-50);">
+        <div class="container">
+          <div class="section-header">
+            <h2>章节概览</h2>
+            <p>从入门到精通，系统掌握 Hermes Agent 的安装与配置</p>
+          </div>
+          <div class="card-grid" id="chapterGrid"></div>
+        </div>
+      </section>
+
+      <!-- Quick Start -->
+      <section class="section">
+        <div class="container" style="max-width: 720px;">
+          <div class="section-header">
+            <h2>快速开始</h2>
+            <p>30 秒完成安装，立即体验</p>
+          </div>
+          <div class="code-block-header">
+            <span>bash</span>
+            <button class="code-copy-btn" onclick="copyCode(this)">复制</button>
+          </div>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/your-username/your-repo/main/install.sh | bash</code></pre>
+          <div class="callout callout-tip" style="margin-top: 16px;">
+            <div class="callout-title">提示</div>
+            <p>安装完成后运行 <code>hermes doctor</code> 检查环境状态，确保所有依赖正常。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-tagline" id="footerTagline"></p>
+        <p class="footer-description" id="footerDesc"></p>
+        <div class="footer-links">
+          <a href="learn.html">开始阅读</a>
+          <a href="roots.html">章节目录</a>
+          <a href="flashcard.html">速查卡片</a>
+          <a href="progress.html">学习进度</a>
+          <a href="https://github.com/your-username/your-repo" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <p class="footer-copy">Hermes Agent 安装配置指南 &copy; 2026. 基于开源项目整理而成，部署到 Cloudflare Pages 即可在线访问。</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script>
+    (function() {
+      // Mobile menu toggle
+      var menuBtn = document.getElementById('mobileMenuBtn');
+      var navLinks = document.getElementById('navLinks');
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener('click', function() {
+          navLinks.classList.toggle('open');
+        });
+      }
+
+      // Hero
+      var heroTitle = document.getElementById('heroTitle');
+      var heroSubtitle = document.getElementById('heroSubtitle');
+      if (heroTitle && siteConfig.hero) {
+        heroTitle.innerHTML = siteConfig.hero.title.map(function(line, i) {
+          return i === 0 ? '<span class="accent">' + line + '</span>' : line;
+        }).join('<br>');
+      }
+      if (heroSubtitle) {
+        heroSubtitle.textContent = siteConfig.hero.subtitle;
+      }
+
+      // CTA
+      var ctaPrimary = document.getElementById('ctaPrimary');
+      var ctaSecondary = document.getElementById('ctaSecondary');
+      if (ctaPrimary) ctaPrimary.textContent = siteConfig.cta.primary;
+      if (ctaSecondary) ctaSecondary.textContent = siteConfig.cta.secondary;
+
+      // Stats
+      var statsGrid = document.getElementById('statsGrid');
+      if (statsGrid) {
+        statsGrid.innerHTML = siteConfig.stats.map(function(stat) {
+          return '<div class="stat-item"><div class="stat-value">' + stat.value + '</div><div class="stat-label">' + stat.label + '</div></div>';
+        }).join('');
+      }
+
+      // Chapter Grid
+      var chapterGrid = document.getElementById('chapterGrid');
+      if (chapterGrid && typeof WordRoots !== 'undefined') {
+        chapterGrid.innerHTML = WordRoots.map(function(ch) {
+          return '<a href="root-detail.html?id=' + ch.id + '" class="card">' +
+            '<span class="card-number">' + ch.id + '</span>' +
+            '<span class="card-tag">' + ch.origin + '</span>' +
+            '<h3>' + ch.root + '</h3>' +
+            '<p>' + ch.meaning + '</p>' +
+          '</a>';
+        }).join('');
+      }
+
+      // Footer
+      var footerTagline = document.getElementById('footerTagline');
+      var footerDesc = document.getElementById('footerDesc');
+      if (footerTagline) footerTagline.textContent = siteConfig.footer.tagline;
+      if (footerDesc) footerDesc.textContent = siteConfig.footer.description;
+
+      // Register SW
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function() {});
+      }
+    })();
+
+    function copyCode(btn) {
+      var code = btn.closest('.code-block-header').nextElementSibling;
+      if (code) {
+        var text = code.textContent;
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '已复制';
+          setTimeout(function() { btn.textContent = '复制'; }, 2000);
+        }).catch(function() {
+          showToast('复制失败，请手动复制', 'error');
+        });
+      }
+    }
+  </script>
+  <script src="js/storage.js"></script>
+</body>
+</html>

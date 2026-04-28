@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>章节目录 - Hermes Agent 安装配置指南</title>
+  <meta name="description" content="Hermes Agent 安装配置指南完整章节目录，按分类浏览所有章节。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hermes-guide.example.com/roots.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="章节目录 - Hermes Agent 安装配置指南">
+  <meta property="og:description" content="Hermes Agent 安装配置指南完整章节目录，按分类浏览所有章节。">
+  <meta property="og:url" content="https://hermes-guide.example.com/roots.html">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a href="index.html" class="nav-brand">
+          <span class="brand-icon">H</span>
+          <span>Hermes Guide</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">开始阅读</a></li>
+          <li><a href="roots.html" class="active">章节目录</a></li>
+          <li><a href="flashcard.html">速查卡片</a></li>
+          <li><a href="progress.html">学习进度</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="page-header">
+        <h1>章节目录</h1>
+        <p>按分类浏览所有章节，快速找到你需要的内容</p>
+
+        <div class="search-box">
+          <span class="search-icon">&#128269;</span>
+          <input type="text" id="searchInput" placeholder="搜索章节标题或关键词..." autocomplete="off">
+        </div>
+      </div>
+
+      <section style="padding: 0 24px 64px;">
+        <div class="container">
+          <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="入门">入门</button>
+            <button class="filter-btn" data-filter="安装">安装</button>
+            <button class="filter-btn" data-filter="配置">配置</button>
+            <button class="filter-btn" data-filter="进阶">进阶</button>
+            <button class="filter-btn" data-filter="运维">运维</button>
+          </div>
+
+          <div class="card-grid" id="chapterGrid"></div>
+
+          <div id="noResults" class="hidden" style="text-align: center; padding: 64px 24px; color: var(--gray-400);">
+            <p style="font-size: 1.125rem; margin-bottom: 8px;">没有找到匹配的章节</p>
+            <p style="font-size: 0.875rem;">尝试其他关键词或清除筛选条件</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-tagline">让 AI Agent 在你的服务器上自主运行</p>
+        <p class="footer-copy">Hermes Agent 安装配置指南 &copy; 2025</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    (function() {
+      var chapters = typeof WordRoots !== 'undefined' ? WordRoots : [];
+      var currentFilter = 'all';
+      var searchQuery = '';
+
+      // Mobile menu
+      var menuBtn = document.getElementById('mobileMenuBtn');
+      var navLinks = document.getElementById('navLinks');
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener('click', function() {
+          navLinks.classList.toggle('open');
+        });
+      }
+
+      function renderCards() {
+        var grid = document.getElementById('chapterGrid');
+        var noResults = document.getElementById('noResults');
+        if (!grid) return;
+
+        var filtered = chapters.filter(function(ch) {
+          var matchFilter = currentFilter === 'all' || ch.origin === currentFilter;
+          var matchSearch = true;
+          if (searchQuery) {
+            var q = searchQuery.toLowerCase();
+            matchSearch = ch.root.toLowerCase().indexOf(q) !== -1 ||
+                          ch.meaning.toLowerCase().indexOf(q) !== -1 ||
+                          ch.origin.toLowerCase().indexOf(q) !== -1 ||
+                          ch.description.toLowerCase().indexOf(q) !== -1;
+          }
+          return matchFilter && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          if (noResults) noResults.classList.remove('hidden');
+          return;
+        }
+
+        if (noResults) noResults.classList.add('hidden');
+
+        grid.innerHTML = filtered.map(function(ch) {
+          var isRead = StorageManager.isChapterRead(ch.id);
+          return '<a href="root-detail.html?id=' + ch.id + '" class="card">' +
+            '<span class="card-number">' + ch.id + '</span>' +
+            '<span class="card-tag">' + ch.origin + '</span>' +
+            '<h3>' + ch.root + (isRead ? ' <span style="color: var(--success); font-size: 0.75rem;">&#10003; 已读</span>' : '') + '</h3>' +
+            '<p>' + ch.meaning + '</p>' +
+          '</a>';
+        }).join('');
+      }
+
+      // Filter buttons
+      var filterBar = document.getElementById('filterBar');
+      if (filterBar) {
+        filterBar.addEventListener('click', function(e) {
+          var btn = e.target.closest('.filter-btn');
+          if (!btn) return;
+          currentFilter = btn.getAttribute('data-filter') || 'all';
+          filterBar.querySelectorAll('.filter-btn').forEach(function(b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderCards();
+        });
+      }
+
+      // Search
+      var searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          searchQuery = this.value.trim();
+          renderCards();
+        });
+      }
+
+      renderCards();
+    })();
+  </script>
+</body>
+</html>

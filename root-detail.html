@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>章节详情 - Hermes Agent 安装配置指南</title>
+  <meta name="description" content="Hermes Agent 安装配置指南 - 章节详细内容、实用示例和复习测验。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hermes-guide.example.com/root-detail.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="章节详情 - Hermes Agent 安装配置指南">
+  <meta property="og:description" content="Hermes Agent 安装配置指南 - 章节详细内容、实用示例和复习测验。">
+  <meta property="og:url" content="https://hermes-guide.example.com/root-detail.html">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a href="index.html" class="nav-brand">
+          <span class="brand-icon">H</span>
+          <span>Hermes Guide</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="learn.html">开始阅读</a></li>
+          <li><a href="roots.html">章节目录</a></li>
+          <li><a href="flashcard.html">速查卡片</a></li>
+          <li><a href="progress.html">学习进度</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="detail-page" id="detailPage">
+        <!-- Breadcrumb -->
+        <nav class="detail-breadcrumb" id="breadcrumb">
+          <a href="index.html">首页</a>
+          <span class="separator">/</span>
+          <a href="roots.html">章节目录</a>
+          <span class="separator">/</span>
+          <span id="breadcrumbCurrent">加载中...</span>
+        </nav>
+
+        <!-- Header -->
+        <div class="detail-header" id="detailHeader"></div>
+
+        <!-- Content -->
+        <div class="detail-section" id="detailContent"></div>
+
+        <!-- Examples -->
+        <div class="detail-section" id="examplesSection"></div>
+
+        <!-- Quiz -->
+        <div class="detail-section" id="quizSection"></div>
+
+        <!-- Navigation -->
+        <nav class="chapter-nav" id="chapterNav"></nav>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-tagline">让 AI Agent 在你的服务器上自主运行</p>
+        <p class="footer-copy">Hermes Agent 安装配置指南 &copy; 2025</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/siteConfig.js"></script>
+  <script src="js/wordData.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    (function() {
+      var chapters = typeof WordRoots !== 'undefined' ? WordRoots : [];
+
+      // Mobile menu
+      var menuBtn = document.getElementById('mobileMenuBtn');
+      var navLinks = document.getElementById('navLinks');
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener('click', function() {
+          navLinks.classList.toggle('open');
+        });
+      }
+
+      // Get chapter ID from URL
+      var params = new URLSearchParams(window.location.search);
+      var chapterId = parseInt(params.get('id'), 10);
+      var chapter = null;
+      var chapterIndex = -1;
+
+      for (var i = 0; i < chapters.length; i++) {
+        if (chapters[i].id === chapterId) {
+          chapter = chapters[i];
+          chapterIndex = i;
+          break;
+        }
+      }
+
+      if (!chapter) {
+        document.getElementById('detailPage').innerHTML =
+          '<div style="text-align: center; padding: 80px 24px;">' +
+            '<h2>章节未找到</h2>' +
+            '<p style="color: var(--gray-500); margin: 16px 0 32px;">请检查链接是否正确</p>' +
+            '<a href="roots.html" class="btn btn-primary">返回章节目录</a>' +
+          '</div>';
+        return;
+      }
+
+      // Mark as read
+      StorageManager.markChapterRead(chapter.id);
+
+      // Update page title
+      document.title = chapter.root + ' - Hermes Agent 安装配置指南';
+
+      // Breadcrumb
+      var breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
+      if (breadcrumbCurrent) breadcrumbCurrent.textContent = chapter.root;
+
+      // Header
+      var detailHeader = document.getElementById('detailHeader');
+      if (detailHeader) {
+        detailHeader.innerHTML =
+          '<h1>第 ' + chapter.id + ' 章：' + chapter.root + '</h1>' +
+          '<div class="meta-row">' +
+            '<span class="meta-item"><span class="card-tag" style="margin: 0;">' + chapter.origin + '</span></span>' +
+            '<span class="meta-item">' + chapter.meaning + '</span>' +
+          '</div>';
+      }
+
+      // Content
+      var detailContent = document.getElementById('detailContent');
+      if (detailContent) {
+        detailContent.innerHTML = '<h2>详细内容</h2><div class="chapter-body">' + chapter.description + '</div>';
+      }
+
+      // Examples
+      var examplesSection = document.getElementById('examplesSection');
+      if (examplesSection && chapter.examples) {
+        var examplesHtml = '<h2>实用示例</h2>';
+        chapter.examples.forEach(function(ex, idx) {
+          examplesHtml += '<div class="example-card"><span class="example-num">' + (idx + 1) + '</span>' + ex + '</div>';
+        });
+        examplesSection.innerHTML = examplesHtml;
+      }
+
+      // Quiz
+      var quizSection = document.getElementById('quizSection');
+      if (quizSection && chapter.quiz) {
+        var letters = ['A', 'B', 'C', 'D'];
+        var quizHtml = '<h2>复习测验</h2>' +
+          '<div class="quiz-container">' +
+            '<div class="quiz-question">' + chapter.quiz.question + '</div>' +
+            '<ul class="quiz-options" id="quizOptions">';
+
+        chapter.quiz.options.forEach(function(opt, idx) {
+          quizHtml += '<li class="quiz-option" data-index="' + idx + '" onclick="selectAnswer(' + idx + ')">' +
+            '<span class="option-letter">' + letters[idx] + '</span>' +
+            '<span>' + opt + '</span>' +
+          '</li>';
+        });
+
+        quizHtml += '</ul>' +
+          '<div class="quiz-feedback" id="quizFeedback"></div>' +
+        '</div>';
+        quizSection.innerHTML = quizHtml;
+      }
+
+      // Quiz logic
+      var answered = false;
+      window.selectAnswer = function(selectedIdx) {
+        if (answered) return;
+        answered = true;
+
+        var correctIdx = chapter.quiz.answer;
+        var options = document.querySelectorAll('.quiz-option');
+        var feedback = document.getElementById('quizFeedback');
+
+        options.forEach(function(opt, idx) {
+          opt.style.cursor = 'default';
+          if (idx === correctIdx) {
+            opt.classList.add('correct');
+          } else if (idx === selectedIdx && idx !== correctIdx) {
+            opt.classList.add('wrong');
+          }
+        });
+
+        if (feedback) {
+          if (selectedIdx === correctIdx) {
+            feedback.className = 'quiz-feedback show correct';
+            feedback.textContent = '回答正确！';
+          } else {
+            feedback.className = 'quiz-feedback show wrong';
+            feedback.textContent = '回答错误，正确答案是 ' + letters[correctIdx] + '：' + chapter.quiz.options[correctIdx];
+          }
+        }
+      };
+
+      // Navigation
+      var chapterNav = document.getElementById('chapterNav');
+      if (chapterNav) {
+        var navHtml = '';
+        if (chapterIndex > 0) {
+          var prev = chapters[chapterIndex - 1];
+          navHtml += '<a href="root-detail.html?id=' + prev.id + '">' +
+            '<span class="nav-label">&#8592; 上一章</span>' +
+            '<span class="nav-title">' + prev.root + '</span>' +
+          '</a>';
+        } else {
+          navHtml += '<span></span>';
+        }
+        if (chapterIndex < chapters.length - 1) {
+          var next = chapters[chapterIndex + 1];
+          navHtml += '<a href="root-detail.html?id=' + next.id + '" class="nav-next">' +
+            '<span class="nav-label">下一章 &#8594;</span>' +
+            '<span class="nav-title">' + next.root + '</span>' +
+          '</a>';
+        } else {
+          navHtml += '<a href="progress.html" class="nav-next">' +
+            '<span class="nav-label">完成 &#8594;</span>' +
+            '<span class="nav-title">查看学习进度</span>' +
+          '</a>';
+        }
+        chapterNav.innerHTML = navHtml;
+      }
+    })();
+  </script>
+</body>
+</html>
